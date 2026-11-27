@@ -69,6 +69,7 @@ public class PdfRead {
             PyObject engine = getEngine(context);
             String resultJsonStr = engine.callAttr("process_reference", pngPath).toString();
 
+
             JSONObject res = new JSONObject(resultJsonStr);
             if ("success".equals(res.getString("status"))) {
                 String templateArrayStr = res.getJSONArray("template").toString();
