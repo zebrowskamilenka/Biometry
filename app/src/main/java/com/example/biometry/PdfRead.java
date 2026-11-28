@@ -14,6 +14,7 @@ import com.chaquo.python.PyObject;
 import com.chaquo.python.Python;
 import com.chaquo.python.android.AndroidPlatform;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.File;
@@ -23,6 +24,7 @@ public class PdfRead {
 
     private static final String PREFS_NAME = "BiometryPrefs";
     private static final String KEY_TEMPLATE = "ecg_template";
+    private static final String KEY_PROBE_TEMPLATE = "last_probe_template";
 
     private static PyObject getEngine(Context context) {
         if (!Python.isStarted()) {
@@ -52,7 +54,6 @@ public class PdfRead {
         renderer.close();
         pfd.close();
 
-
         File outFile = new File(context.getCacheDir(), prefix + "_" + System.currentTimeMillis() + ".png");
         try (FileOutputStream out = new FileOutputStream(outFile)) {
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, out);
@@ -68,7 +69,6 @@ public class PdfRead {
 
             PyObject engine = getEngine(context);
             String resultJsonStr = engine.callAttr("process_reference", pngPath).toString();
-
 
             JSONObject res = new JSONObject(resultJsonStr);
             if ("success".equals(res.getString("status"))) {
@@ -104,6 +104,13 @@ public class PdfRead {
             Log.e("ECG_DEBUG", "VERIFY RESPONSE: " + resultJsonStr);
 
             JSONObject res = new JSONObject(resultJsonStr);
+            JSONArray probeArr = res.optJSONArray("probe_template");
+            if (probeArr != null) {
+                prefs.edit().putString(KEY_PROBE_TEMPLATE, probeArr.toString()).apply();
+            } else {
+                prefs.edit().remove(KEY_PROBE_TEMPLATE).apply();
+            }
+
             return res.optBoolean("match", false);
         } catch (Exception e) {
             Log.e("ECG_DEBUG", "VERIFY ERROR", e);

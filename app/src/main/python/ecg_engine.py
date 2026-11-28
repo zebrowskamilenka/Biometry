@@ -318,6 +318,10 @@ def verify_ecg(image_path, template_json_str):
             "message": f"Zbyt mało uderzeń ({debug_info})"
         })
 
+    beats_arr = np.array(beats)
+    probe_template = np.median(beats_arr, axis=0)
+    probe_template = (probe_template - np.mean(probe_template)) / (np.std(probe_template) + 1e-8)
+
     template = np.array(json.loads(template_json_str))
     distances = [_beat_distance(template, b) for b in beats]
 
@@ -337,5 +341,6 @@ def verify_ecg(image_path, template_json_str):
         "best_30_dist": round(best_30_dist, 3),
         "median_dist": round(median_dist, 3),
         "total_beats": len(beats),
+        "probe_template": probe_template.tolist(),
         "debug": debug_info
     })
